@@ -1,12 +1,27 @@
 <!DOCTYPE html>
 <html lang="it">
+
+<!-- =========================================================================
+     [INIZIO BLOCCO 1: INTESTAZIONE DOCUMENTO E LIBRERIA CODICI QR]
+     Azione: Imposta la lingua italiana, adatta la schermata allo schermo dello
+     smartphone bloccando lo zoom accidentale, imposta il titolo dell'app e
+     carica la libreria esterna per generare i codici QR reali.
+========================================================================= -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>My Card - Famiglia</title>
-  <!-- Libreria per generare codici QR reali -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- =========================================================================
+     [FINE BLOCCO 1: INTESTAZIONE DOCUMENTO E LIBRERIA CODICI QR]
+========================================================================= -->
+
   <style>
+    /* =========================================================================
+       [INIZIO BLOCCO 2: PALETTE COLORI LILLA E IMPOSTAZIONI BASE]
+       Azione: Definisce le variabili dei colori lilla/viola, azzera i margini
+       predefiniti e imposta lo sfondo sfumato centrato per tutta la pagina.
+    ========================================================================= */
     :root {
       --lilla-bg-light: #f6f2ff;
       --lilla-bg-mid: #e6d8ff;
@@ -34,8 +49,15 @@
       display: flex;
       justify-content: center;
     }
+    /* =========================================================================
+       [FINE BLOCCO 2: PALETTE COLORI LILLA E IMPOSTAZIONI BASE]
+    ========================================================================= */
 
-    /* Contenitore stile app mobile */
+    /* =========================================================================
+       [INIZIO BLOCCO 3: CONTENITORE PRINCIPALE E GESTIONE SCHERMATE]
+       Azione: Simula la cornice di un'app mobile (larghezza max 480px) e
+       nasconde tutte le schermate tranne quella con la classe ".active".
+    ========================================================================= */
     .app-container {
       width: 100%;
       max-width: 480px;
@@ -57,8 +79,15 @@
     .screen.active {
       display: flex;
     }
+    /* =========================================================================
+       [FINE BLOCCO 3: CONTENITORE PRINCIPALE E GESTIONE SCHERMATE]
+    ========================================================================= */
 
-    /* 1. SCHERMATA INIZIALE FISSA NON SCORREVOLE */
+    /* =========================================================================
+       [INIZIO BLOCCO 4: STILE SCHERMATA INIZIALE FISSA]
+       Azione: Disegna la copertina viola a schermo intero non scorrevole con
+       l'icona centrale, il titolo "My Card", il sottotitolo e il tasto "Entra".
+    ========================================================================= */
     #screen-welcome {
       height: 100dvh;
       overflow: hidden;
@@ -112,8 +141,15 @@
     .btn-enter:active {
       transform: scale(0.96);
     }
+    /* =========================================================================
+       [FINE BLOCCO 4: STILE SCHERMATA INIZIALE FISSA]
+    ========================================================================= */
 
-    /* HEADER COMUNE */
+    /* =========================================================================
+       [INIZIO BLOCCO 5: STILE INTESTAZIONE SUPERIORE E PULSANTE INDIETRO]
+       Azione: Posiziona il titolo della sezione a sinistra e il pulsante
+       bianco di ritorno ("Esci" o "Indietro") a destra in tutte le schermate.
+    ========================================================================= */
     .header {
       display: flex;
       align-items: center;
@@ -138,8 +174,15 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
+    /* =========================================================================
+       [FINE BLOCCO 5: STILE INTESTAZIONE SUPERIORE E PULSANTE INDIETRO]
+    ========================================================================= */
 
-    /* 2. SCHERMATA SCELTA CATEGORIA */
+    /* =========================================================================
+       [INIZIO BLOCCO 6: STILE SCHERMATA SCELTA CATEGORIA]
+       Azione: Disegna i due grandi riquadri cliccabili centrati verticalmente
+       per scegliere tra "Carte Personali" e "Carte Fedeltà".
+    ========================================================================= */
     #screen-categories {
       justify-content: space-between;
     }
@@ -184,8 +227,15 @@
       font-size: 0.92rem;
       color: var(--text-muted);
     }
+    /* =========================================================================
+       [FINE BLOCCO 6: STILE SCHERMATA SCELTA CATEGORIA]
+    ========================================================================= */
 
-    /* 3. GRIGLIA CARTE & BARRA INFERIORE */
+    /* =========================================================================
+       [INIZIO BLOCCO 7: STILE GRIGLIA CARTE, RICERCA E BARRA INFERIORE]
+       Azione: Organizza le anteprime delle tessere su 2 colonne, gestisce la
+       comparsa della barra di ricerca e fissa in basso i tasti Ricerca/Inserisci.
+    ========================================================================= */
     #screen-list {
       padding-bottom: 95px;
     }
@@ -321,8 +371,15 @@
       background: var(--lilla-primary);
       color: #ffffff;
     }
+    /* =========================================================================
+       [FINE BLOCCO 7: STILE GRIGLIA CARTE, RICERCA E BARRA INFERIORE]
+    ========================================================================= */
 
-    /* 4. MODALE VISTA RAPIDA (SOLO NOME + QR) */
+    /* =========================================================================
+       [INIZIO BLOCCO 8: STILE FINESTRA MODALE CODICE QR RAPIDO]
+       Azione: Crea la finestra sovrapposta scura con la scheda bianca al centro
+       che mostra esclusivamente il nome della tessera, il QR e i numeretti.
+    ========================================================================= */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -408,8 +465,15 @@
       font-weight: 600;
       cursor: pointer;
     }
+    /* =========================================================================
+       [FINE BLOCCO 8: STILE FINESTRA MODALE CODICE QR RAPIDO]
+    ========================================================================= */
 
-    /* 5. SCHERMATA INSERISCI / MODIFICA */
+    /* =========================================================================
+       [INIZIO BLOCCO 9: STILE MODULO INSERIMENTO, MODIFICA E FOTO FRONTE/RETRO]
+       Azione: Formatta i campi di testo, il tasto lettura fotocamera, i due
+       riquadri affiancati per foto fronte/retro e i tasti Salva ed Elimina.
+    ========================================================================= */
     .form-group {
       margin-bottom: 16px;
     }
@@ -517,21 +581,35 @@
       margin-top: 10px;
       display: none;
     }
+    /* =========================================================================
+       [FINE BLOCCO 9: STILE MODULO INSERIMENTO, MODIFICA E FOTO FRONTE/RETRO]
+    ========================================================================= */
   </style>
 </head>
 <body>
 
   <div class="app-container">
 
-    <!-- 1. SCHERMATA INIZIALE -->
+    <!-- =========================================================================
+         [INIZIO BLOCCO 10: HTML SCHERMATA 1 - BENVENUTO]
+         Azione: Mostra la schermata iniziale all'apertura dell'app e al clic
+         su "Entra" porta l'utente alla scelta della categoria.
+    ========================================================================= -->
     <div id="screen-welcome" class="screen active">
       <div class="welcome-badge">💳</div>
       <h1 class="welcome-title">My Card</h1>
       <p class="welcome-sub">Tutte le tessere e i documenti della famiglia sempre a portata di mano.</p>
       <button class="btn-enter" onclick="goToScreen('screen-categories')">Entra</button>
     </div>
+    <!-- =========================================================================
+         [FINE BLOCCO 10: HTML SCHERMATA 1 - BENVENUTO]
+    ========================================================================= -->
 
-    <!-- 2. SCELTA CATEGORIA -->
+    <!-- =========================================================================
+         [INIZIO BLOCCO 11: HTML SCHERMATA 2 - SCELTA CATEGORIA]
+         Azione: Permette di aprire "Carte Personali" oppure "Carte Fedeltà",
+         oppure di tornare alla copertina premendo "Esci".
+    ========================================================================= -->
     <div id="screen-categories" class="screen">
       <div class="header">
         <h2>Scegli sezione</h2>
@@ -551,12 +629,19 @@
       </div>
       <div style="height: 20px;"></div>
     </div>
+    <!-- =========================================================================
+         [FINE BLOCCO 11: HTML SCHERMATA 2 - SCELTA CATEGORIA]
+    ========================================================================= -->
 
-    <!-- 3. BACHECA CARTE -->
+    <!-- =========================================================================
+         [INIZIO BLOCCO 12: HTML SCHERMATA 3 - BACHECA CARTE E BARRA INFERIORE]
+         Azione: Mostra la barra di ricerca nascosta, la griglia dove vengono
+         disegnate le tessere e la barra fissa in basso con "Ricerca" e "Inserisci".
+    ========================================================================= -->
     <div id="screen-list" class="screen">
       <div class="header">
         <h2 id="list-title">Carte</h2>
-        <button class="btn-back" onclick="goToScreen('screen-categories')">← Indietro</button>
+        <button class="btn-back" onclick="goToScreen('screen-categories')">Indietro</button>
       </div>
 
       <div id="search-container" class="search-bar-container">
@@ -570,12 +655,19 @@
         <button class="bottom-btn btn-add" onclick="openForm()">➕ Inserisci</button>
       </div>
     </div>
+    <!-- =========================================================================
+         [FINE BLOCCO 12: HTML SCHERMATA 3 - BACHECA CARTE E BARRA INFERIORE]
+    ========================================================================= -->
 
-    <!-- 4. SCHERMATA INSERISCI / MODIFICA -->
+    <!-- =========================================================================
+         [INIZIO BLOCCO 13: HTML SCHERMATA 4 - INSERIMENTO E MODIFICA CARTA]
+         Azione: Contiene il tasto "Indietro", i campi per nome e codice, il tasto
+         "Leggi" da fotocamera, il caricamento foto fronte/retro, "Salva" ed "Elimina".
+    ========================================================================= -->
     <div id="screen-form" class="screen">
       <div class="header">
         <h2 id="form-title">Nuova Carta</h2>
-        <button class="btn-back" onclick="goToScreen('screen-list')">← Indietro</button>
+        <button class="btn-back" onclick="goToScreen('screen-list')">Indietro</button>
       </div>
 
       <input type="hidden" id="edit-id">
@@ -610,10 +702,17 @@
       <button class="btn-save" onclick="saveCard()">Salva Tessera</button>
       <button id="btn-delete" class="btn-delete" onclick="deleteCard()">Elimina Tessera</button>
     </div>
+    <!-- =========================================================================
+         [FINE BLOCCO 13: HTML SCHERMATA 4 - INSERIMENTO E MODIFICA CARTA]
+    ========================================================================= -->
 
   </div>
 
-  <!-- MODALE VISTA RAPIDA QR -->
+  <!-- =========================================================================
+       [INIZIO BLOCCO 14: HTML FINESTRA MODALE CODICE QR RAPIDO]
+       Azione: Mostra la finestra a comparsa con solo Nome Carta e Codice QR
+       alla cassa, più i pulsanti per chiudere o passare alla modifica completa.
+  ========================================================================= -->
   <div id="qr-modal" class="modal-overlay" onclick="if(event.target === this) closeQrModal()">
     <div class="qr-modal-box">
       <div id="modal-card-name" class="qr-modal-title">Nome Carta</div>
@@ -625,9 +724,16 @@
       </div>
     </div>
   </div>
+  <!-- =========================================================================
+       [FINE BLOCCO 14: HTML FINESTRA MODALE CODICE QR RAPIDO]
+  ========================================================================= -->
 
   <script>
-    // Dati iniziali di esempio salvati in memoria locale
+    /* =========================================================================
+       [INIZIO BLOCCO 15: DATI INIZIALI E MEMORIA LOCALE DEL TELEFONO]
+       Azione: Carica le tessere salvate nella memoria del telefono (localStorage)
+       o crea le due tessere di esempio al primo avvio, e salva ogni modifica.
+    ========================================================================= */
     const defaultCards = [
       { id: '1', category: 'fedelta', name: 'Cadoro', code: '2040089123456', front: '', back: '' },
       { id: '2', category: 'personali', name: 'Carta ID Antonella', code: 'CA49281AA', front: '', back: '' }
@@ -642,7 +748,15 @@
     function saveToStorage() {
       localStorage.setItem('mycard_family_data', JSON.stringify(cards));
     }
+    /* =========================================================================
+       [FINE BLOCCO 15: DATI INIZIALI E MEMORIA LOCALE DEL TELEFONO]
+    ========================================================================= */
 
+    /* =========================================================================
+       [INIZIO BLOCCO 16: NAVIGAZIONE TRA SCHERMATE E APERTURA CATEGORIE]
+       Azione: Cambia la schermata visibile, imposta la sezione scelta (Personali
+       o Fedeltà), azzera la ricerca e aggiorna l'elenco delle tessere.
+    ========================================================================= */
     function goToScreen(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(screenId).classList.add('active');
@@ -656,7 +770,15 @@
       renderCards();
       goToScreen('screen-list');
     }
+    /* =========================================================================
+       [FINE BLOCCO 16: NAVIGAZIONE TRA SCHERMATE E APERTURA CATEGORIE]
+    ========================================================================= */
 
+    /* =========================================================================
+       [INIZIO BLOCCO 17: RICERCA IN TEMPO REALE E DISEGNO GRIGLIA TESSERE]
+       Azione: Mostra/nasconde la barra di ricerca, filtra le tessere per nome
+       e crea nella griglia ogni riquadro carta con il relativo tasto "Modifica".
+    ========================================================================= */
     function toggleSearch() {
       const box = document.getElementById('search-container');
       box.classList.toggle('visible');
@@ -715,8 +837,15 @@
         grid.appendChild(div);
       });
     }
+    /* =========================================================================
+       [FINE BLOCCO 17: RICERCA IN TEMPO REALE E DISEGNO GRIGLIA TESSERE]
+    ========================================================================= */
 
-    // VISTA RAPIDA: MOSTRA SOLO NOME E QR
+    /* =========================================================================
+       [INIZIO BLOCCO 18: APERTURA, GENERAZIONE QR E CHIUSURA VISTA RAPIDA]
+       Azione: Genera il codice QR reale dai numeretti della tessera selezionata,
+       lo mostra in primo piano nella finestra modale e permette di chiuderla.
+    ========================================================================= */
     function openQrModal(id) {
       const card = cards.find(c => c.id === id);
       if (!card) return;
@@ -752,8 +881,15 @@
       closeQrModal();
       openForm(activeCardId);
     }
+    /* =========================================================================
+       [FINE BLOCCO 18: APERTURA, GENERAZIONE QR E CHIUSURA VISTA RAPIDA]
+    ========================================================================= */
 
-    // INSERIMENTO E MODIFICA
+    /* =========================================================================
+       [INIZIO BLOCCO 19: APERTURA MODULO NUOVA CARTA O MODIFICA ESISTENTE]
+       Azione: Prepara il modulo vuoto per inserire una nuova carta oppure
+       lo riempie con i dati e le foto fronte/retro già salvati per modificarli.
+    ========================================================================= */
     function openForm(id = null) {
       document.getElementById('edit-id').value = id || '';
       const deleteBtn = document.getElementById('btn-delete');
@@ -779,7 +915,15 @@
       updatePhotoPreview('back', tempBack);
       goToScreen('screen-form');
     }
+    /* =========================================================================
+       [FINE BLOCCO 19: APERTURA MODULO NUOVA CARTA O MODIFICA ESISTENTE]
+    ========================================================================= */
 
+    /* =========================================================================
+       [INIZIO BLOCCO 20: CARICAMENTO E RIDIMENSIONAMENTO FOTO FRONTE/RETRO]
+       Azione: Legge la foto scelta dal telefono, la ridimensiona e comprime per
+       non occupare troppa memoria e ne mostra subito l'anteprima nel riquadro.
+    ========================================================================= */
     function handleImage(input, side) {
       const file = input.files[0];
       if (!file) return;
@@ -815,7 +959,15 @@
         box.appendChild(img);
       }
     }
+    /* =========================================================================
+       [FINE BLOCCO 20: CARICAMENTO E RIDIMENSIONAMENTO FOTO FRONTE/RETRO]
+    ========================================================================= */
 
+    /* =========================================================================
+       [INIZIO BLOCCO 21: LETTURA CODICE A BARRE/QR TRAMITE FOTOCAMERA]
+       Azione: Attiva la fotocamera posteriore del telefono (se il browser lo
+       supporta) per leggere automaticamente i numeretti dal codice della tessera.
+    ========================================================================= */
     async function scanBarcode() {
       if (!('BarcodeDetector' in window)) {
         alert('La scansione diretta fotocamera non è supportata su questo browser. Puoi digitare i numeretti manualmente.');
@@ -838,7 +990,15 @@
         alert('Impossibile accedere alla fotocamera. Inserisci i numeretti manualmente.');
       }
     }
+    /* =========================================================================
+       [FINE BLOCCO 21: LETTURA CODICE A BARRE/QR TRAMITE FOTOCAMERA]
+    ========================================================================= */
 
+    /* =========================================================================
+       [INIZIO BLOCCO 22: SALVATAGGIO ED ELIMINAZIONE DEFINITIVA DELLA TESSERA]
+       Azione: Salva una nuova tessera o aggiorna quella modificata nella memoria
+       del telefono, oppure la cancella previa conferma e torna alla bacheca.
+    ========================================================================= */
     function saveCard() {
       const id = document.getElementById('edit-id').value;
       const name = document.getElementById('card-name').value.trim();
@@ -880,6 +1040,9 @@
         goToScreen('screen-list');
       }
     }
+    /* =========================================================================
+       [FINE BLOCCO 22: SALVATAGGIO ED ELIMINAZIONE DEFINITIVA DELLA TESSERA]
+    ========================================================================= */
   </script>
 </body>
 </html>
