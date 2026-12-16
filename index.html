@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Card - Famiglia</title>
+  <!-- Libreria per generare codici QR reali -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --lilla-bg-light: #f6f2ff;
+      --lilla-bg-mid: #e6d8ff;
+      --lilla-card: #ffffff;
+      --lilla-primary: #6b21a8;
+      --lilla-primary-hover: #581c87;
+      --lilla-accent: #9333ea;
+      --lilla-border: #d8b4fe;
+      --text-dark: #1e1035;
+      --text-muted: #5b467a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(160deg, var(--lilla-bg-light) 0%, var(--lilla-bg-mid) 100%);
+      color: var(--text-dark);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Contenitore stile app mobile */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(230,216,255,0.6) 100%);
+      box-shadow: 0 0 30px rgba(88, 28, 135, 0.12);
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* 1. SCHERMATA INIZIALE FISSA NON SCORREVOLE */
+    #screen-welcome {
+      height: 100dvh;
+      overflow: hidden;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(135deg, #c084fc 0%, #9333ea 50%, #6b21a8 100%);
+      color: #ffffff;
+      padding: 32px;
+    }
+
+    .welcome-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 16px 22px;
+      border-radius: 28px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 2.2rem;
+    }
+
+    .welcome-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(30, 16, 53, 0.25);
+    }
+
+    .welcome-sub {
+      font-size: 1.05rem;
+      color: #f3e8ff;
+      margin-bottom: 48px;
+      max-width: 260px;
+      line-height: 1.4;
+    }
+
+    .btn-enter {
+      background: #ffffff;
+      color: var(--lilla-primary);
+      border: none;
+      padding: 18px 56px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(30, 16, 53, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-enter:active {
+      transform: scale(0.96);
+    }
+
+    /* HEADER COMUNE */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-top: 4px;
+    }
+
+    .header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .btn-back {
+      background: #ffffff;
+      border: 1px solid var(--lilla-border);
+      color: var(--lilla-primary);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* 2. SCHERMATA SCELTA CATEGORIA */
+    #screen-categories {
+      justify-content: space-between;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin: auto 0;
+    }
+
+    .cat-card {
+      background: #ffffff;
+      border: 2px solid var(--lilla-border);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(107, 33, 168, 0.08);
+      transition: all 0.15s ease;
+    }
+
+    .cat-card:active {
+      transform: scale(0.98);
+      border-color: var(--lilla-primary);
+    }
+
+    .cat-icon {
+      font-size: 2.6rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .cat-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--lilla-primary);
+      margin-bottom: 6px;
+    }
+
+    .cat-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* 3. GRIGLIA CARTE & BARRA INFERIORE */
+    #screen-list {
+      padding-bottom: 95px;
+    }
+
+    .search-bar-container {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .search-bar-container.visible {
+      display: block;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--lilla-primary);
+      background: #ffffff;
+      font-size: 1rem;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 16px;
+      font-size: 0.95rem;
+    }
+
+    .card-thumb {
+      background: #ffffff;
+      border: 1.5px solid var(--lilla-border);
+      border-radius: 18px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 120px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(107, 33, 168, 0.07);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-thumb::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #9333ea, #c084fc);
+    }
+
+    .card-thumb:active {
+      transform: scale(0.97);
+    }
+
+    .card-thumb-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .card-thumb-hint {
+      font-size: 0.78rem;
+      color: var(--lilla-primary);
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--lilla-border);
+      padding: 12px 20px;
+      display: flex;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .bottom-btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-search {
+      background: var(--lilla-bg-mid);
+      color: var(--lilla-primary);
+    }
+
+    .btn-add {
+      background: var(--lilla-primary);
+      color: #ffffff;
+    }
+
+    /* 4. MODALE VISTA RAPIDA (SOLO NOME + QR) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 16, 53, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .qr-modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 28px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--lilla-border);
+    }
+
+    .qr-modal-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    #qrcode-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 2px dashed var(--lilla-border);
+      margin-bottom: 14px;
+      min-height: 210px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .qr-code-number {
+      font-family: monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+      word-break: break-all;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-close-qr {
+      background: var(--lilla-primary);
+      color: #ffffff;
+      border: none;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-go-edit {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--lilla-border);
+      padding: 11px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 5. SCHERMATA INSERISCI / MODIFICA */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--lilla-border);
+      background: #ffffff;
+      font-size: 1rem;
+      color: var(--text-dark);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--lilla-primary);
+    }
+
+    .code-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-scan {
+      background: var(--lilla-bg-mid);
+      color: var(--lilla-primary);
+      border: 1.5px solid var(--lilla-border);
+      border-radius: 12px;
+      padding: 0 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .photo-box {
+      background: #ffffff;
+      border: 2px dashed var(--lilla-border);
+      border-radius: 14px;
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    .photo-box span {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--lilla-primary);
+    }
+
+    .btn-save {
+      width: 100%;
+      background: var(--lilla-primary);
+      color: #ffffff;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .btn-delete {
+      width: 100%;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- 1. SCHERMATA INIZIALE -->
+    <div id="screen-welcome" class="screen active">
+      <div class="welcome-badge">💳</div>
+      <h1 class="welcome-title">My Card</h1>
+      <p class="welcome-sub">Tutte le tessere e i documenti della famiglia sempre a portata di mano.</p>
+      <button class="btn-enter" onclick="goToScreen('screen-categories')">Entra</button>
+    </div>
+
+    <!-- 2. SCELTA CATEGORIA -->
+    <div id="screen-categories" class="screen">
+      <div class="header">
+        <h2>Scegli sezione</h2>
+        <button class="btn-back" onclick="goToScreen('screen-welcome')">Esci</button>
+      </div>
+      <div class="cat-list">
+        <div class="cat-card" onclick="openCategory('personali')">
+          <span class="cat-icon">🪪</span>
+          <div class="cat-title">Carte Personali</div>
+          <div class="cat-desc">Carte d'identità, tessere sanitarie, patenti</div>
+        </div>
+        <div class="cat-card" onclick="openCategory('fedelta')">
+          <span class="cat-icon">🛍️</span>
+          <div class="cat-title">Carte Fedeltà</div>
+          <div class="cat-desc">Supermercati, negozi, raccolte punti</div>
+        </div>
+      </div>
+      <div style="height: 20px;"></div>
+    </div>
+
+    <!-- 3. BACHECA CARTE -->
+    <div id="screen-list" class="screen">
+      <div class="header">
+        <h2 id="list-title">Carte</h2>
+        <button class="btn-back" onclick="goToScreen('screen-categories')">Indietro</button>
+      </div>
+
+      <div id="search-container" class="search-bar-container">
+        <input type="text" id="search-input" class="search-input" placeholder="Cerca per nome..." oninput="renderCards()">
+      </div>
+
+      <div id="cards-grid" class="cards-grid"></div>
+
+      <div class="bottom-bar">
+        <button class="bottom-btn btn-search" onclick="toggleSearch()">🔍 Ricerca</button>
+        <button class="bottom-btn btn-add" onclick="openForm()">➕ Inserisci</button>
+      </div>
+    </div>
+
+    <!-- 4. SCHERMATA INSERISCI / MODIFICA -->
+    <div id="screen-form" class="screen">
+      <div class="header">
+        <h2 id="form-title">Nuova Carta</h2>
+        <button class="btn-back" onclick="goToScreen('screen-list')">Annulla</button>
+      </div>
+
+      <input type="hidden" id="edit-id">
+
+      <div class="form-group">
+        <label class="form-label" for="card-name">Nome della tessera / persona</label>
+        <input type="text" id="card-name" class="form-input" placeholder="Es. Cadoro, Tessera Sanitaria...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="card-code">Numeretti / Codice QR</label>
+        <div class="code-row">
+          <input type="text" id="card-code" class="form-input" placeholder="Inserisci codice">
+          <button type="button" class="btn-scan" onclick="scanBarcode()">📷 Leggi</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Foto Fronte e Retro (visibili solo qui)</label>
+        <div class="photo-grid">
+          <label class="photo-box" id="preview-front-box">
+            <span>📸 Foto Fronte</span>
+            <input type="file" accept="image/*" style="display:none" onchange="handleImage(this, 'front')">
+          </label>
+          <label class="photo-box" id="preview-back-box">
+            <span>📸 Foto Retro</span>
+            <input type="file" accept="image/*" style="display:none" onchange="handleImage(this, 'back')">
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-save" onclick="saveCard()">Salva Tessera</button>
+      <button id="btn-delete" class="btn-delete" onclick="deleteCard()">Elimina Tessera</button>
+    </div>
+
+  </div>
+
+  <!-- MODALE VISTA RAPIDA QR -->
+  <div id="qr-modal" class="modal-overlay" onclick="if(event.target === this) closeQrModal()">
+    <div class="qr-modal-box">
+      <div id="modal-card-name" class="qr-modal-title">Nome Carta</div>
+      <div id="qrcode-container"></div>
+      <div id="modal-card-code" class="qr-code-number"></div>
+      <div class="modal-actions">
+        <button class="btn-close-qr" onclick="closeQrModal()">Chiudi</button>
+        <button class="btn-go-edit" onclick="editFromModal()">Modifica o vedi foto fronte/retro</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dati iniziali di esempio salvati in memoria locale
+    const defaultCards = [
+      { id: '1', category: 'fedelta', name: 'Cadoro', code: '2040089123456', front: '', back: '' },
+      { id: '2', category: 'personali', name: 'Carta ID Antonella', code: 'CA49281AA', front: '', back: '' }
+    ];
+
+    let cards = JSON.parse(localStorage.getItem('mycard_family_data')) || defaultCards;
+    let currentCategory = 'fedelta';
+    let activeCardId = null;
+    let tempFront = '';
+    let tempBack = '';
+
+    function saveToStorage() {
+      localStorage.setItem('mycard_family_data', JSON.stringify(cards));
+    }
+
+    function goToScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function openCategory(cat) {
+      currentCategory = cat;
+      document.getElementById('list-title').textContent = cat === 'personali' ? 'Carte Personali' : 'Carte Fedeltà';
+      document.getElementById('search-container').classList.remove('visible');
+      document.getElementById('search-input').value = '';
+      renderCards();
+      goToScreen('screen-list');
+    }
+
+    function toggleSearch() {
+      const box = document.getElementById('search-container');
+      box.classList.toggle('visible');
+      if (box.classList.contains('visible')) {
+        document.getElementById('search-input').focus();
+      } else {
+        document.getElementById('search-input').value = '';
+        renderCards();
+      }
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      grid.innerHTML = '';
+
+      const filtered = cards.filter(c =>
+        c.category === currentCategory &&
+        c.name.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">Nessuna tessera trovata. Premi "Inserisci" per aggiungerne una.</div>';
+        return;
+      }
+
+      filtered.forEach(card => {
+        const div = document.createElement('div');
+        div.className = 'card-thumb';
+        div.onclick = () => openQrModal(card.id);
+        div.innerHTML = `
+          <div class="card-thumb-title">${escapeHtml(card.name)}</div>
+          <div class="card-thumb-hint">Tocca per QR →</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    // VISTA RAPIDA: MOSTRA SOLO NOME E QR
+    function openQrModal(id) {
+      const card = cards.find(c => c.id === id);
+      if (!card) return;
+      activeCardId = id;
+
+      document.getElementById('modal-card-name').textContent = card.name;
+      document.getElementById('modal-card-code').textContent = card.code || 'Nessun codice inserito';
+
+      const qrContainer = document.getElementById('qrcode-container');
+      qrContainer.innerHTML = '';
+
+      if (card.code) {
+        new QRCode(qrContainer, {
+          text: card.code,
+          width: 180,
+          height: 180,
+          colorDark: "#1e1035",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        qrContainer.textContent = 'Nessun codice QR';
+      }
+
+      document.getElementById('qr-modal').classList.add('active');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.remove('active');
+    }
+
+    function editFromModal() {
+      closeQrModal();
+      openForm(activeCardId);
+    }
+
+    // INSERIMENTO E MODIFICA
+    function openForm(id = null) {
+      document.getElementById('edit-id').value = id || '';
+      const deleteBtn = document.getElementById('btn-delete');
+
+      if (id) {
+        const card = cards.find(c => c.id === id);
+        document.getElementById('form-title').textContent = 'Modifica Carta';
+        document.getElementById('card-name').value = card.name;
+        document.getElementById('card-code').value = card.code;
+        tempFront = card.front || '';
+        tempBack = card.back || '';
+        deleteBtn.style.display = 'block';
+      } else {
+        document.getElementById('form-title').textContent = 'Nuova Carta';
+        document.getElementById('card-name').value = '';
+        document.getElementById('card-code').value = '';
+        tempFront = '';
+        tempBack = '';
+        deleteBtn.style.display = 'none';
+      }
+
+      updatePhotoPreview('front', tempFront);
+      updatePhotoPreview('back', tempBack);
+      goToScreen('screen-form');
+    }
+
+    function handleImage(input, side) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.75);
+          if (side === 'front') tempFront = compressed;
+          else tempBack = compressed;
+          updatePhotoPreview(side, compressed);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updatePhotoPreview(side, dataUrl) {
+      const box = document.getElementById(side === 'front' ? 'preview-front-box' : 'preview-back-box');
+      const oldImg = box.querySelector('img');
+      if (oldImg) oldImg.remove();
+      if (dataUrl) {
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        box.appendChild(img);
+      }
+    }
+
+    async function scanBarcode() {
+      if (!('BarcodeDetector' in window)) {
+        alert('La scansione diretta fotocamera non è supportata su questo browser. Puoi digitare i numeretti manualmente.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        await video.play();
+        const detector = new BarcodeDetector();
+        const barcodes = await detector.detect(video);
+        stream.getTracks().forEach(t => t.stop());
+        if (barcodes.length > 0) {
+          document.getElementById('card-code').value = barcodes[0].rawValue;
+        } else {
+          alert('Nessun codice rilevato. Riprova inquadrando bene il codice o inserisci i numeri a mano.');
+        }
+      } catch (err) {
+        alert('Impossibile accedere alla fotocamera. Inserisci i numeretti manualmente.');
+      }
+    }
+
+    function saveCard() {
+      const id = document.getElementById('edit-id').value;
+      const name = document.getElementById('card-name').value.trim();
+      const code = document.getElementById('card-code').value.trim();
+
+      if (!name) {
+        alert('Inserisci almeno il nome della tessera.');
+        return;
+      }
+
+      if (id) {
+        const idx = cards.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          cards[idx] = { ...cards[idx], name, code, front: tempFront, back: tempBack };
+        }
+      } else {
+        cards.push({
+          id: Date.now().toString(),
+          category: currentCategory,
+          name,
+          code,
+          front: tempFront,
+          back: tempBack
+        });
+      }
+
+      saveToStorage();
+      renderCards();
+      goToScreen('screen-list');
+    }
+
+    function deleteCard() {
+      const id = document.getElementById('edit-id').value;
+      if (!id) return;
+      if (confirm('Vuoi eliminare questa tessera?')) {
+        cards = cards.filter(c => c.id !== id);
+        saveToStorage();
+        renderCards();
+        goToScreen('screen-list');
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
