@@ -84,9 +84,9 @@
     ========================================================================= */
 
     /* =========================================================================
-       [INIZIO BLOCCO 4: STILE SCHERMATA INIZIALE FISSA]
+       [INIZIO BLOCCO 4: STILE SCHERMATA INIZIALE FISSA E BOTTONI AZIONE]
        Azione: Disegna la copertina viola a schermo intero non scorrevole con
-       l'icona centrale, il titolo "My Card", il sottotitolo e il tasto "Entra".
+       l'icona della card, i tasti "Entra", "Scarica sul telefonino" e "Esci".
     ========================================================================= */
     #screen-welcome {
       height: 100dvh;
@@ -97,6 +97,7 @@
       background: linear-gradient(135deg, #c084fc 0%, #9333ea 50%, #6b21a8 100%);
       color: #ffffff;
       padding: 32px;
+      position: relative;
     }
 
     .welcome-badge {
@@ -120,17 +121,25 @@
     .welcome-sub {
       font-size: 1.05rem;
       color: #f3e8ff;
-      margin-bottom: 48px;
+      margin-bottom: 36px;
       max-width: 260px;
       line-height: 1.4;
+    }
+
+    .welcome-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 280px;
     }
 
     .btn-enter {
       background: #ffffff;
       color: var(--lilla-primary);
       border: none;
-      padding: 18px 56px;
-      font-size: 1.2rem;
+      padding: 16px 32px;
+      font-size: 1.15rem;
       font-weight: 700;
       border-radius: 50px;
       cursor: pointer;
@@ -141,8 +150,40 @@
     .btn-enter:active {
       transform: scale(0.96);
     }
+
+    .btn-download-phone {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-download-phone:active {
+      transform: scale(0.96);
+    }
+
+    .btn-exit-welcome {
+      background: transparent;
+      color: #f3e8ff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+    }
     /* =========================================================================
-       [FINE BLOCCO 4: STILE SCHERMATA INIZIALE FISSA]
+       [FINE BLOCCO 4: STILE SCHERMATA INIZIALE FISSA E BOTTONI AZIONE]
     ========================================================================= */
 
     /* =========================================================================
@@ -591,18 +632,22 @@
   <div class="app-container">
 
     <!-- =========================================================================
-         [INIZIO BLOCCO 10: HTML SCHERMATA 1 - BENVENUTO]
-         Azione: Mostra la schermata iniziale all'apertura dell'app e al clic
-         su "Entra" porta l'utente alla scelta della categoria.
+         [INIZIO BLOCCO 10: HTML SCHERMATA 1 - BENVENUTO, DOWNLOAD E USCITA]
+         Azione: Mostra l'icona della card, "My Card" e i tre bottoni: "Entra",
+         "💳 Scarica sul telefonino" e "Esci".
     ========================================================================= -->
     <div id="screen-welcome" class="screen active">
       <div class="welcome-badge">💳</div>
       <h1 class="welcome-title">My Card</h1>
       <p class="welcome-sub">Tutte le tessere e i documenti della famiglia sempre a portata di mano.</p>
-      <button class="btn-enter" onclick="goToScreen('screen-categories')">Entra</button>
+      <div class="welcome-actions">
+        <button class="btn-enter" onclick="goToScreen('screen-categories')">Entra</button>
+        <button class="btn-download-phone" onclick="downloadToPhone()">💳 Scarica sul telefonino</button>
+        <button class="btn-exit-welcome" onclick="exitApp()">Esci</button>
+      </div>
     </div>
     <!-- =========================================================================
-         [FINE BLOCCO 10: HTML SCHERMATA 1 - BENVENUTO]
+         [FINE BLOCCO 10: HTML SCHERMATA 1 - BENVENUTO, DOWNLOAD E USCITA]
     ========================================================================= -->
 
     <!-- =========================================================================
@@ -1042,6 +1087,37 @@
     }
     /* =========================================================================
        [FINE BLOCCO 22: SALVATAGGIO ED ELIMINAZIONE DEFINITIVA DELLA TESSERA]
+    ========================================================================= */
+
+    /* =========================================================================
+       [INIZIO BLOCCO 23: SCARICAMENTO SUL TELEFONINO E USCITA DALL'APP]
+       Azione: Scarica il file HTML sul telefonino (con avviso se il browser
+       richiede "Aggiungi a schermata Home") e gestisce il pulsante "Esci".
+    ========================================================================= */
+    function downloadToPhone() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'My-Card-index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        alert('File My-Card-index.html avviato per il download sul telefonino! Per averla come icona app, puoi anche usare "Aggiungi a schermata Home" dal menu del browser.');
+      } catch (e) {
+        alert('Per salvare My Card sul telefonino apri il menu del browser (⋮ o condividi) e scegli "Aggiungi a schermata Home".');
+      }
+    }
+
+    function exitApp() {
+      window.close();
+      alert('Sei uscito da My Card. Puoi chiudere la scheda del browser quando vuoi.');
+    }
+    /* =========================================================================
+       [FINE BLOCCO 23: SCARICAMENTO SUL TELEFONINO E USCITA DALL'APP]
     ========================================================================= */
   </script>
 </body>
