@@ -228,11 +228,11 @@
       background: #ffffff;
       border: 1.5px solid var(--lilla-border);
       border-radius: 18px;
-      padding: 18px 14px;
+      padding: 16px 14px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 120px;
+      min-height: 132px;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(107, 33, 168, 0.07);
       position: relative;
@@ -259,11 +259,29 @@
       word-break: break-word;
     }
 
+    .card-thumb-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
     .card-thumb-hint {
       font-size: 0.78rem;
       color: var(--lilla-primary);
       font-weight: 600;
-      margin-top: 12px;
+    }
+
+    .btn-card-edit {
+      background: var(--lilla-bg-light);
+      color: var(--lilla-primary);
+      border: 1px solid var(--lilla-border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .bottom-bar {
@@ -538,7 +556,7 @@
     <div id="screen-list" class="screen">
       <div class="header">
         <h2 id="list-title">Carte</h2>
-        <button class="btn-back" onclick="goToScreen('screen-categories')">Indietro</button>
+        <button class="btn-back" onclick="goToScreen('screen-categories')">← Indietro</button>
       </div>
 
       <div id="search-container" class="search-bar-container">
@@ -669,10 +687,31 @@
         const div = document.createElement('div');
         div.className = 'card-thumb';
         div.onclick = () => openQrModal(card.id);
-        div.innerHTML = `
-          <div class="card-thumb-title">${escapeHtml(card.name)}</div>
-          <div class="card-thumb-hint">Tocca per QR →</div>
-        `;
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'card-thumb-title';
+        titleEl.textContent = card.name;
+
+        const footerEl = document.createElement('div');
+        footerEl.className = 'card-thumb-footer';
+
+        const hintEl = document.createElement('span');
+        hintEl.className = 'card-thumb-hint';
+        hintEl.textContent = 'QR →';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-card-edit';
+        editBtn.textContent = '✏️ Modifica';
+        editBtn.onclick = (event) => {
+          event.stopPropagation();
+          openForm(card.id);
+        };
+
+        footerEl.appendChild(hintEl);
+        footerEl.appendChild(editBtn);
+        div.appendChild(titleEl);
+        div.appendChild(footerEl);
         grid.appendChild(div);
       });
     }
@@ -840,12 +879,6 @@
         renderCards();
         goToScreen('screen-list');
       }
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
     }
   </script>
 </body>
